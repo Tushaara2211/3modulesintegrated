@@ -1,36 +1,39 @@
-function PatientDashboard() {
-  const patient = JSON.parse(localStorage.getItem("patient"));
+import { useNavigate } from "react-router-dom";
+import "../styles/patient.css";
 
-  if (!patient) return <h3>Please login again</h3>;
+function PatientDashboard() {
+  const navigate = useNavigate();
+  const patient = JSON.parse(localStorage.getItem("patient"));
 
   return (
     <>
-      <h2>Patient Dashboard</h2>
+      <div className="header">
+        <h2>Welcome, {patient?.name}</h2>
+      </div>
 
-      <p><b>Name:</b> {patient.name}</p>
-      <p><b>Age:</b> {patient.age}</p>
-      <p><b>Gender:</b> {patient.gender}</p>
-      <p><b>Phone:</b> {patient.phone}</p>
+      <div className="dashboard-actions">
+        <div className="action-card" onClick={() => navigate("/patient/book")}>
+          <h3>Book Appointment</h3>
+          <p>Request doctor consultation</p>
+        </div>
 
-      <hr />
+        <div className="action-card" onClick={() => navigate("/patient/appointments")}>
+          <h3>My Appointments</h3>
+          <p>Track appointment status</p>
+        </div>
 
-      <button onClick={() => window.location="/patient/book"}>
-        Book Appointment
-      </button>
+        <div className="action-card" onClick={() => navigate("/patient/prescriptions")}>
+          <h3>Prescriptions</h3>
+          <p>View doctor prescriptions</p>
+        </div>
 
-      <button onClick={() => window.location="/patient/appointments"}>
-        My Appointments
-      </button>
-
-      <button onClick={() => window.location="/patient/prescriptions"}>
-        Prescriptions
-      </button>
-
-      <button onClick={() => window.location="/patient/bills"}>
-        Bills
-      </button>
+        <div className="action-card" onClick={() => navigate("/patient/bills")}>
+          <h3>Bills</h3>
+          <p>View payment details</p>
+        </div>
+      </div>
     </>
   );
 }
 
-export default PatientDashboard;   // 🔥 THIS LINE IS MUST
+export default PatientDashboard;

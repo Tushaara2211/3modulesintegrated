@@ -1,23 +1,42 @@
 import { useEffect, useState } from "react";
-import API from "../api";
+import "../styles/patient.css";
 
 function Bills() {
   const patient = JSON.parse(localStorage.getItem("patient"));
   const [bills, setBills] = useState([]);
 
   useEffect(() => {
-    fetch(`${API}/api/bills/${patient.id}`)
+    fetch(`http://localhost:8080/api/bills/${patient.id}`)
       .then(res => res.json())
       .then(setBills);
-  }, []);
+  }, [patient.id]);
 
   return (
-    <>
+    <div className="card">
       <h3>Bills</h3>
-      {bills.map(b => (
-        <p key={b.id}>₹{b.amount} - {b.status}</p>
-      ))}
-    </>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {bills.map(b => (
+            <tr key={b.id}>
+              <td>₹ {b.amount}</td>
+              <td>
+                <span className={`badge ${b.status === "PAID" ? "completed" : "pending"}`}>
+                  {b.status}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

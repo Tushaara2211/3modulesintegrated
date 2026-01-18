@@ -1,70 +1,37 @@
 import { useState } from "react";
-import API from "../api";
+import { useNavigate } from "react-router-dom";
+import "../styles/login.css";
 
 function DoctorLogin() {
-  const [id, setId] = useState("");
+  const [doctorId, setDoctorId] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const login = () => {
-    setError("");
-
-    if (!id || !password) {
-      setError("Please enter Doctor ID and Password");
-      return;
-    }
-
-    fetch(`${API}/doctor/login`, {
+    fetch("http://localhost:8080/doctor/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        doctorId: Number(id),   // ✅ ensure number
-        password: password
-      })
+      body: JSON.stringify({ doctorId, password })
     })
       .then(res => res.text())
-      .then(result => {
-        if (result === "SUCCESS") {
-          localStorage.setItem("doctorId", id);   // ✅ key fix
-          window.location.href = "/doctor/dashboard";
+      .then(data => {
+        if (data === "SUCCESS") {
+          localStorage.setItem("doctorId", doctorId);
+          navigate("/doctor/dashboard");
         } else {
-          setError("Invalid Doctor ID or Password");
+          alert("Invalid Doctor Login");
         }
-      })
-      .catch(() => {
-        setError("Server error. Please try again");
       });
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: "50px auto" }}>
-      <h2>Doctor Login</h2>
-
-      <input
-        type="number"
-        placeholder="Doctor ID"
-        value={id}
-        onChange={e => setId(e.target.value)}
-        style={{ width: "100%", marginBottom: 10 }}
-      />
-
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={e => setPassword(e.target.value)}
-        style={{ width: "100%", marginBottom: 10 }}
-      />
-
-      <button onClick={login} style={{ width: "100%" }}>
-        Login
-      </button>
-
-      {error && (
-        <p style={{ color: "red", marginTop: 10 }}>
-          {error}
-        </p>
-      )}
+    <div className="login-page">
+      <div className="login-card">
+        <h2>Doctor Login</h2>
+        <input placeholder="Doctor ID" onChange={e => setDoctorId(e.target.value)} />
+        <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
+        <button onClick={login}>Login</button>
+      </div>
     </div>
   );
 }

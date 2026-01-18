@@ -1,21 +1,28 @@
+import { useNavigate } from "react-router-dom";
+import "../styles/doctor.css";
+
 function DoctorDashboard() {
+  const navigate = useNavigate();
+
   return (
     <>
-      <h2>Doctor Dashboard</h2>
+      <div className="header">
+        <h2>Doctor Dashboard</h2>
+      </div>
 
-      <button onClick={() => window.location="/doctor/appointments"}>
-        Appointments
-      </button>
+      <div className="dashboard-actions">
+        <div className="action-card" onClick={() => navigate("/doctor/appointments")}>
+          <h3>View Appointments</h3>
+          <p>Consult & complete visits</p>
+        </div>
 
-      <button onClick={() => window.location="/doctor/history"}>
-        Medical History
-      </button>
-
-      <button onClick={() => window.location="/doctor/prescription"}>
-        Add Prescription
-      </button>
+        <div className="action-card" onClick={() => navigate("/doctor/history")}>
+          <h3>Medical History</h3>
+          <p>Past patient records</p>
+        </div>
+      </div>
     </>
   );
 }
 
-export default DoctorDashboard;   // 🔥 MUST
+export default DoctorDashboard;

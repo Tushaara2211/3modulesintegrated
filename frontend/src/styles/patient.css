@@ -1,0 +1,30 @@
+.page {
+  padding: 25px;
+}
+
+.menu a {
+  display: block;
+  margin: 10px 0;
+  font-weight: bold;
+  color: #1e7e34;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 8px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+
+button {
+  background: #1e7e34;
+  color: white;
+  border: none;
+  padding: 7px 14px;
+  margin-top: 8px;
+  border-radius: 5px;
+}
+.pending { background: #f0ad4e; }
+.accepted { background: #2c5aa0; }
+.completed { background: #5cb85c; }

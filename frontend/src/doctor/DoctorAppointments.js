@@ -1,133 +1,150 @@
 import { useEffect, useState } from "react";
-import API from "../api";
 
 function DoctorAppointments() {
-  const [appointments, setAppointments] = useState([]);
-  const [selected, setSelected] = useState(null);
-  const [diagnosis, setDiagnosis] = useState("");
-
   const doctorId = localStorage.getItem("doctorId");
+  const [appointments, setAppointments] = useState([]);
+  const [formData, setFormData] = useState({});
+  const [completedIds, setCompletedIds] = useState([]); // 🔒 lock completed
 
   const loadAppointments = () => {
-    if (!doctorId) return;
-
-    fetch(`${API}/api/appointments/doctor/${doctorId}`)
+    fetch(`http://localhost:8080/api/appointments/doctor/${doctorId}`)
       .then(res => res.json())
-      .then(data => {
-        if (Array.isArray(data)) {
-          setAppointments(data);
-        } else {
-          setAppointments([]);
-        }
-      })
-      .catch(() => setAppointments([]));
+      .then(data => setAppointments(data));
   };
 
   useEffect(() => {
     loadAppointments();
   }, []);
 
-  const completeAppointment = (appointmentId) => {
-    fetch(`${API}/api/appointments/complete/${appointmentId}`, {
-      method: "PUT"
-    }).then(() => {
-      loadAppointments();
-    });
+  const handleChange = (id, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [id]: {
+        ...prev[id],
+        [field]: value
+      }
+    }));
   };
 
-  const saveDiagnosis = () => {
-    if (!selected || diagnosis.trim() === "") {
-      alert("Enter diagnosis");
+  const submitTreatment = async (a) => {
+    const data = formData[a.appointmentId];
+    if (!data?.diagnosis || !data?.medicine || !data?.dosage) {
+      alert("Fill diagnosis and prescription");
       return;
     }
 
-    fetch(`${API}/doctor/actions/diagnosis`, {
+    // 🔒 Immediately lock UI (prevents re-edit)
+    setCompletedIds(prev => [...prev, a.appointmentId]);
+
+    // 1️⃣ save diagnosis
+    await fetch("http://localhost:8080/doctor/actions/diagnosis", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        appointmentId: selected.appointmentId,
-        diagnosis: diagnosis
+        appointmentId: a.appointmentId,
+        patientId: a.patientId,
+        doctorId,
+        diagnosis: data.diagnosis,
+        visitDate: new Date().toISOString().slice(0, 10)
       })
-    }).then(() => {
-      alert("Diagnosis saved");
-      setSelected(null);
-      setDiagnosis("");
-      loadAppointments();
     });
+
+    // 2️⃣ save prescription
+    await fetch("http://localhost:8080/api/prescriptions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        patientId: a.patientId,
+        doctorId,
+        medicineName: data.medicine,
+        dosage: data.dosage
+      })
+    });
+
+    // 3️⃣ mark appointment completed
+    await fetch(
+      `http://localhost:8080/api/appointments/complete/${a.appointmentId}`,
+      { method: "PUT" }
+    );
+
+    // 🔥 remove from UI completely
+    setAppointments(prev =>
+      prev.filter(x => x.appointmentId !== a.appointmentId)
+    );
+
+    alert("Treatment completed");
   };
 
   return (
-    <div style={{ padding: 20 }}>
+    <div className="card">
       <h2>Doctor Appointments</h2>
 
       {appointments.length === 0 && (
-        <p>No appointments available</p>
+        <p style={{ color: "green" }}>No pending patients 🎉</p>
       )}
 
-      {appointments.map(a => (
-        <div
-          key={a.appointmentId}
-          style={{
-            border: "1px solid #ddd",
-            borderRadius: 6,
-            padding: 12,
-            marginBottom: 12,
-            background: a.status === "COMPLETED" ? "#f5f5f5" : "#fff"
-          }}
-        >
-          <p><b>Patient ID:</b> {a.patientId}</p>
-          <p><b>Department:</b> {a.department}</p>
-          <p><b>Date:</b> {a.appointmentDate}</p>
-          <p><b>Time:</b> {a.appointmentTime}</p>
-          <p>
-            <b>Status:</b>{" "}
-            <span style={{ color: a.status === "COMPLETED" ? "green" : "orange" }}>
-              {a.status}
-            </span>
-          </p>
+      {appointments.map(a => {
+        const locked = completedIds.includes(a.appointmentId);
 
-          <button
-            onClick={() => setSelected(a)}
-            disabled={a.status === "COMPLETED"}
-            style={{ marginRight: 10 }}
-          >
-            {a.status === "COMPLETED" ? "Diagnosis Saved" : "Add Diagnosis"}
-          </button>
-
-          <button
-            onClick={() => completeAppointment(a.appointmentId)}
-            disabled={a.status === "COMPLETED"}
-          >
-            {a.status === "COMPLETED" ? "Completed" : "Complete"}
-          </button>
-        </div>
-      ))}
-
-      {selected && (
-        <div style={{ marginTop: 20 }}>
-          <h3>Diagnosis for Patient {selected.patientId}</h3>
-
-          <textarea
-            rows={4}
-            style={{ width: "100%" }}
-            value={diagnosis}
-            onChange={e => setDiagnosis(e.target.value)}
-          />
-
-          <br /><br />
-
-          <button onClick={saveDiagnosis}>Save Diagnosis</button>
-          <button
-            onClick={() => {
-              setSelected(null);
-              setDiagnosis("");
+        return (
+          <div
+            key={a.appointmentId}
+            style={{
+              marginBottom: "20px",
+              padding: "15px",
+              borderRadius: "10px",
+              background: locked ? "#e9f7ef" : "#f9fbff",
+              boxShadow: "0 4px 10px rgba(0,0,0,0.08)"
             }}
-            style={{ marginLeft: 10 }}
           >
-            Cancel
-          </button>
-        </div>
-      )}
+            <p><b>Patient ID:</b> {a.patientId}</p>
+            <p><b>Department:</b> {a.department}</p>
+
+            <textarea
+              placeholder="Diagnosis"
+              disabled={locked}
+              value={formData[a.appointmentId]?.diagnosis || ""}
+              onChange={e =>
+                handleChange(a.appointmentId, "diagnosis", e.target.value)
+              }
+              style={{ width: "100%", marginBottom: "8px" }}
+            />
+
+            <input
+              placeholder="Medicine Name"
+              disabled={locked}
+              value={formData[a.appointmentId]?.medicine || ""}
+              onChange={e =>
+                handleChange(a.appointmentId, "medicine", e.target.value)
+              }
+              style={{ width: "100%", marginBottom: "8px" }}
+            />
+
+            <input
+              placeholder="Dosage"
+              disabled={locked}
+              value={formData[a.appointmentId]?.dosage || ""}
+              onChange={e =>
+                handleChange(a.appointmentId, "dosage", e.target.value)
+              }
+              style={{ width: "100%", marginBottom: "10px" }}
+            />
+
+            <button
+              disabled={locked}
+              style={{
+                background: locked ? "#6c757d" : "#28a745",
+                cursor: locked ? "not-allowed" : "pointer",
+                padding: "10px",
+                borderRadius: "6px"
+              }}
+              onClick={() => submitTreatment(a)}
+            >
+              {locked ? "Completed" : "Submit & Complete"}
+            </button>
+          </div>
+        );
+      })}
     </div>
   );
 }

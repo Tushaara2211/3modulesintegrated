@@ -1,18 +1,33 @@
 import { useNavigate } from "react-router-dom";
+import "../styles/reception.css";
 
 function ReceptionDashboard() {
-  const nav = useNavigate();
+  const navigate = useNavigate();
 
   return (
-    <div className="dashboard">
-      <h2>Receptionist Dashboard</h2>
+    <>
+      <div className="header">
+        <h2>Reception Dashboard</h2>
+      </div>
 
-      <button onClick={() => nav("/reception/register")}>Register Patient</button>
-      <button onClick={() => nav("/reception/requests")}>Appointment Requests</button>
-      <button onClick={() => nav("/reception/bill")}>Generate Bill</button>
-      <button onClick={() => nav("/reception/payment")}>Update Payment</button>
-      
-    </div>
+      <div className="dashboard-actions">
+        <div className="action-card" onClick={() => navigate("/reception/register")}>
+          <h3>Register Patient</h3>
+        </div>
+
+        <div className="action-card" onClick={() => navigate("/reception/requests")}>
+          <h3>Appointment Requests</h3>
+        </div>
+
+        <div className="action-card" onClick={() => navigate("/reception/bill")}>
+          <h3>Generate Bill</h3>
+        </div>
+
+        <div className="action-card" onClick={() => navigate("/reception/payment")}>
+          <h3>Update Payment</h3>
+        </div>
+      </div>
+    </>
   );
 }
 

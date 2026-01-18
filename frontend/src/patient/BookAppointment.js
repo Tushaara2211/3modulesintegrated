@@ -1,93 +1,59 @@
 import { useEffect, useState } from "react";
-import API from "../api";
+import "../styles/patient.css";
 
 function BookAppointment() {
-
-  const [doctors, setDoctors] = useState([]);
-  const [appointments, setAppointments] = useState([]); // ✅ backend appointments
-  const [requested, setRequested] = useState([]);
   const patient = JSON.parse(localStorage.getItem("patient"));
+  const [doctors, setDoctors] = useState([]);
+  const [doctorId, setDoctorId] = useState("");
+  const [department, setDepartment] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
 
-  // Fetch all doctors
   useEffect(() => {
-    fetch(`${API}/doctor/all`)
+    fetch("http://localhost:8080/doctor/all")
       .then(res => res.json())
-      .then(data => setDoctors(data));
+      .then(setDoctors);
   }, []);
 
-  // Fetch patient appointments
-  useEffect(() => {
-    fetch(`${API}/api/appointments/${patient.id}`)
+  const book = () => {
+    fetch("http://localhost:8080/api/appointments", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        patientId: patient.id,
+        doctorId,
+        department,
+        appointmentDate: date,
+        appointmentTime: time
+      })
+    })
       .then(res => res.json())
-      .then(setAppointments);
-  }, []);
-
-const book = (doc) => {
-  const appointment = {
-    doctorId: doc.doctorId,
-    patientId: patient.id,
-    department: doc.department,
-    appointmentDate: "2026-01-25",
-    appointmentTime: "10:00",
-    status: "REQUESTED"
+      .then(() => {
+        alert("Appointment Requested Successfully!");
+      });
   };
 
-  fetch(`${API}/api/appointments`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(appointment)
-  })
-    .then(res => res.json())
-    .then(saved => {
-      // ✅ update appointments immediately
-      setAppointments([...appointments, saved]);
-    });
-};
-
-
-
   return (
-    <div>
-      <h2>Book Appointment</h2>
+    <div className="card">
+      <h3>Book Appointment</h3>
 
-      <table border="1" width="100%">
-        <thead>
-          <tr>
-            <th>Doctor Name</th>
-            <th>Specialist</th>
-            <th>Department</th>
-            <th>Status</th>
-          </tr>
-        </thead>
+      <select onChange={e => {
+        const d = doctors.find(x => x.doctorId == e.target.value);
+        setDoctorId(d.doctorId);
+        setDepartment(d.department);
+      }}>
+        <option>Select Doctor</option>
+        {doctors.map(d => (
+          <option key={d.doctorId} value={d.doctorId}>
+            {d.doctorName} ({d.department})
+          </option>
+        ))}
+      </select>
 
-        <tbody>
-          {doctors.map(doc => {
+      <input type="date" onChange={e => setDate(e.target.value)} />
+      <input placeholder="Time (eg: 10am)" onChange={e => setTime(e.target.value)} />
 
-            // check if patient already has REQUESTED or ACCEPTED with this doctor
-            const appt = appointments.find(
-              a => a.doctorId === doc.doctorId &&
-                  (a.status === "REQUESTED" || a.status === "ACCEPTED")
-            );
-
-            return (
-              <tr key={doc.doctorId}>
-                <td>{doc.doctorName}</td>
-                <td>{doc.specialist}</td>
-                <td>{doc.department}</td>
-                <td>
-                  <button
-                    disabled={!!appt}
-                    onClick={() => book(doc)}
-                  >
-                    {appt ? appt.status : "Book"}
-                  </button>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-
+      <button onClick={book}>Request Appointment</button>
     </div>
   );
 }

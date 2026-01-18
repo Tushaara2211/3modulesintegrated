@@ -1,0 +1,61 @@
+@import "./dashboard.css";
+@import "./auth.css";
+
+.status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  color: white;
+}
+
+.REQUESTED {
+  background: orange;
+}
+
+.ACCEPTED {
+  background: green;
+}
+
+.REJECTED {
+  background: red;
+}
+
+.action-btn {
+  padding: 6px 12px;
+  margin-right: 6px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  color: white;
+}
+
+.accept {
+  background: #28a745;
+}
+
+.reject {
+  background: #dc3545;
+}
+
+.accept:hover {
+  background: #1e7e34;
+}
+
+.reject:hover {
+  background: #b02a37;
+}
+.request-box {
+  border: 1px solid #eee;
+  padding: 15px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+}
+
+.accept {
+  background: #5cb85c;
+  margin-right: 10px;
+}
+
+.reject {
+  background: #d9534f;
+}

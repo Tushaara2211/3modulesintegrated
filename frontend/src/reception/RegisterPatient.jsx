@@ -1,73 +1,47 @@
 import { useState } from "react";
+import "../styles/reception.css";
 
 function RegisterPatient() {
-
-  const [patient, setPatient] = useState({
+  const [form, setForm] = useState({
     name: "",
     age: "",
     gender: "",
     phone: ""
   });
 
-  const [result, setResult] = useState(null);
-
-  const save = () => {
-  fetch("http://localhost:8080/reception/patient", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(patient)
-  })
-    .then(res => {
-      if (!res.ok) {
-        throw new Error("Patient already exists");
-      }
-      return res.json();
+  const register = () => {
+    fetch("http://localhost:8080/reception/patient", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form)
     })
-    .then(data => {
-      setResult(data);
-    })
-    .catch(() => {
-      alert("Patient already registered with this phone number");
-    });
-};
-
+      .then(res => res.json())
+      .then(data => {
+        alert(
+          `Patient Registered Successfully\n\nPatient ID: ${data.id}\nPassword: ${data.password}`
+        );
+        setForm({ name: "", age: "", gender: "", phone: "" });
+      })
+      .catch(() => alert("Patient already exists"));
+  };
 
   return (
     <div className="card">
       <h3>Register Patient</h3>
 
-      <input
-        placeholder="Name"
-        onChange={e => setPatient({ ...patient, name: e.target.value })}
-      />
+      <input placeholder="Name" value={form.name}
+        onChange={e => setForm({ ...form, name: e.target.value })} />
 
-      <input
-        placeholder="Age"
-        onChange={e => setPatient({ ...patient, age: e.target.value })}
-      />
+      <input placeholder="Age" value={form.age}
+        onChange={e => setForm({ ...form, age: e.target.value })} />
 
-      <input
-        placeholder="Gender"
-        onChange={e => setPatient({ ...patient, gender: e.target.value })}
-      />
+      <input placeholder="Gender" value={form.gender}
+        onChange={e => setForm({ ...form, gender: e.target.value })} />
 
-      <input
-        placeholder="Phone"
-        onChange={e => setPatient({ ...patient, phone: e.target.value })}
-      />
+      <input placeholder="Phone" value={form.phone}
+        onChange={e => setForm({ ...form, phone: e.target.value })} />
 
-      <button onClick={save}>Save</button>
-
-      {/* 🔐 SHOW GENERATED ID & PASSWORD */}
-      {result && (
-        <div style={{ marginTop: "15px", background: "#eef", padding: "10px" }}>
-          <p><b>Patient ID:</b> {result.id}</p>
-          <p><b>Password:</b> {result.password}</p>
-          <p style={{ color: "red" }}>
-            ⚠️ Note: Share these details with patient
-          </p>
-        </div>
-      )}
+      <button onClick={register}>Register</button>
     </div>
   );
 }

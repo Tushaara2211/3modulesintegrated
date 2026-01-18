@@ -1,29 +1,29 @@
 import { useNavigate } from "react-router-dom";
-import "./home.css";
+import "./styles/home.css";
 
 function Home() {
   const navigate = useNavigate();
 
   return (
-    <div className="home">
+    <div className="home-container">
       <h1>Hospital Management System</h1>
+      <p>Select Your Role</p>
 
-      <div className="btn-group">
-        <button onClick={() => navigate("/admin/login")}>
-          Admin
-        </button>
+      <div className="role-grid">
+        <div className="role-card" onClick={() => navigate("/patient/login")}>
+          <h3>Patient</h3>
+          <p>Book & View Appointments</p>
+        </div>
 
-        <button onClick={() => navigate("/doctor")}>
-          Doctor
-        </button>
+        <div className="role-card" onClick={() => navigate("/doctor/login")}>
+          <h3>Doctor</h3>
+          <p>Manage Treatments</p>
+        </div>
 
-        <button onClick={() => navigate("/patient")}>
-          Patient
-        </button>
-
-        <button onClick={() => navigate("/reception/login")}>
-          Receptionist
-        </button>
+        <div className="role-card" onClick={() => navigate("/reception/login")}>
+          <h3>Reception</h3>
+          <p>Register & Schedule</p>
+        </div>
       </div>
     </div>
   );

@@ -1,27 +1,46 @@
 import { useEffect, useState } from "react";
-import API from "../api";
+import "../styles/patient.css";
 
 function MyAppointments() {
   const patient = JSON.parse(localStorage.getItem("patient"));
-  const [data, setData] = useState([]);
+  const [appointments, setAppointments] = useState([]);
 
   useEffect(() => {
-    fetch(`${API}/api/appointments/${patient.id}`)
+    fetch(`http://localhost:8080/api/appointments/${patient.id}`)
       .then(res => res.json())
-      .then(setData);
-  }, []);
+      .then(setAppointments);
+  }, [patient.id]);
 
   return (
-    <>
+    <div className="card">
       <h3>My Appointments</h3>
-      {data.length === 0 && <p>No appointments found</p>}
-      {data.map(a => (
-  <p key={a.appointmentId}>
-    {a.department} - {a.status}
-  </p>
-))}
 
-    </>
+      <table>
+        <thead>
+          <tr>
+            <th>Doctor ID</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {appointments.map(a => (
+            <tr key={a.appointmentId}>
+              <td>{a.doctorId}</td>
+              <td>{a.appointmentDate}</td>
+              <td>{a.appointmentTime}</td>
+              <td>
+                <span className={`badge ${a.status.toLowerCase()}`}>
+                  {a.status}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

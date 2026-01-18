@@ -1,13 +1,14 @@
 import { useState } from "react";
-import API from "../api";
+import { useNavigate } from "react-router-dom";
+import "../styles/login.css";
 
 function PatientLogin() {
-
   const [id, setId] = useState("");
   const [password, setPassword] = useState("");
+  const navigate = useNavigate();
 
   const login = () => {
-    fetch(`${API}/api/auth/login`, {
+    fetch("http://localhost:8080/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, password })
@@ -16,29 +17,21 @@ function PatientLogin() {
       .then(data => {
         if (data) {
           localStorage.setItem("patient", JSON.stringify(data));
-          window.location = "/patient/dashboard";
+          navigate("/patient/dashboard");
         } else {
-          alert("Invalid Patient ID or Password");
+          alert("Invalid Patient Login");
         }
       });
   };
 
   return (
-    <div className="login">
-      <h2>Patient Login</h2>
-
-      <input
-        placeholder="Patient ID"
-        onChange={e => setId(e.target.value)}
-      />
-
-      <input
-        type="password"
-        placeholder="Password"
-        onChange={e => setPassword(e.target.value)}
-      />
-
-      <button onClick={login}>Login</button>
+    <div className="login-page">
+      <div className="login-card">
+        <h2>Patient Login</h2>
+        <input placeholder="Patient ID" onChange={e => setId(e.target.value)} />
+        <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
+        <button onClick={login}>Login</button>
+      </div>
     </div>
   );
 }
